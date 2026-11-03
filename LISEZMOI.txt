@@ -1,4 +1,4 @@
-TINYSH — mon propre petit terminal (langage C)
+minishell — mon propre petit terminal (langage C)
 
 CE QUE C'EST
 Le terminal dans lequel tu tapes "ls" ou "cd" est un programme comme un autre.

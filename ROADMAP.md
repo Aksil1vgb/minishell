@@ -1,4 +1,4 @@
-# Roadmap - tinysh
+# Roadmap - minishell
 
 Un mini-shell en C : il affiche une invite, lit une commande, lance le programme demandé, attend qu'il se termine et recommence.
 Projet relié au cours d'introduction aux systèmes d'exploitation.
@@ -9,7 +9,7 @@ Projet relié au cours d'introduction aux systèmes d'exploitation.
 ## Résultat attendu
 
 - Un shell qui gère : commandes simples, `cd`, `exit`, redirections `>`, `>>`, `<`, pipes `|` (plusieurs à la suite), Ctrl+C sans quitter le shell, Ctrl+D pour quitter.
-- Des tests automatiques qui comparent la sortie de tinysh à celle de bash.
+- Des tests automatiques qui comparent la sortie de minishell à celle de bash.
 - Zéro fuite mémoire sous valgrind.
 - Un README qui explique comment compiler, utiliser et comment c'est construit.
 
@@ -33,7 +33,7 @@ Ressource utile : le chapitre « Process API » de _Operating Systems: Three Eas
 ## Organisation du dépôt
 
 ```
-tinysh/
+minishell/
 ├── Makefile
 ├── README.md
 ├── include/
@@ -48,7 +48,7 @@ tinysh/
 │   ├── exec.c
 │   └── builtins.c
 └── tests/
-    ├── run.sh       compare tinysh et bash sur chaque cas
+    ├── run.sh       compare minishell et bash sur chaque cas
     └── cas/         un fichier par cas de test
 ```
 
@@ -62,7 +62,7 @@ CFLAGS  = -std=c2x -Wall -Wextra -Werror -pedantic -g -Iinclude
 SRC     = $(wildcard src/*.c)
 OBJ     = $(SRC:src/%.c=obj/%.o)
 
-tinysh: $(OBJ)
+minishell: $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $^
 
 obj/%.o: src/%.c | obj
@@ -71,14 +71,14 @@ obj/%.o: src/%.c | obj
 obj:
 	mkdir -p obj
 
-test: tinysh
+test: minishell
 	bash tests/run.sh
 
-valgrind: tinysh
-	valgrind --leak-check=full --error-exitcode=1 ./tinysh < tests/cas/simple.txt
+valgrind: minishell
+	valgrind --leak-check=full --error-exitcode=1 ./minishell < tests/cas/simple.txt
 
 clean:
-	rm -rf obj tinysh
+	rm -rf obj minishell
 
 .PHONY: test valgrind clean
 ```
@@ -88,13 +88,13 @@ clean:
 ### Étape 0 - Mise en place (1 soirée)
 
 - [ ] Créer l'arborescence ci-dessus et le Makefile.
-- [ ] Un `main.c` qui affiche `tinysh$ ` et quitte : vérifier que `make` compile sans avertissement.
-- [ ] Ajouter un `.gitignore` (`obj/`, `tinysh`).
+- [ ] Un `main.c` qui affiche `minishell$ ` et quitte : vérifier que `make` compile sans avertissement.
+- [ ] Ajouter un `.gitignore` (`obj/`, `minishell`).
 - [ ] Premier commit.
 
 ### Étape 1 - La boucle de lecture (semaine 1)
 
-Objectif : `tinysh$ ` s'affiche, on tape une ligne, elle est réaffichée, Ctrl+D quitte proprement.
+Objectif : `minishell$ ` s'affiche, on tape une ligne, elle est réaffichée, Ctrl+D quitte proprement.
 
 - [ ] Boucle : afficher l'invite, `getline(&ligne, &taille, stdin)`.
 - [ ] `getline` renvoie `-1` à la fin de l'entrée (Ctrl+D) : sortir de la boucle.
@@ -102,7 +102,7 @@ Objectif : `tinysh$ ` s'affiche, on tape une ligne, elle est réaffichée, Ctrl+
 - [ ] Un seul `free(ligne)` à la fin : `getline` réutilise le buffer à chaque tour.
 - [ ] Ignorer les lignes vides.
 
-Point de contrôle : `valgrind ./tinysh` puis Ctrl+D ne signale aucune fuite.
+Point de contrôle : `valgrind ./minishell` puis Ctrl+D ne signale aucune fuite.
 
 ### Étape 2 - Découper la ligne (semaine 1)
 
@@ -145,7 +145,7 @@ if (pid < 0) {
 }
 ```
 
-- [ ] Commande inconnue : afficher `tinysh: commande: introuvable` et continuer.
+- [ ] Commande inconnue : afficher `minishell: commande: introuvable` et continuer.
 - [ ] Garder le code de retour de la dernière commande (`WEXITSTATUS`), il servira pour `exit` et pour un éventuel `$?`.
 - [ ] Comprendre pourquoi on utilise `_exit` dans le fils : `exit` viderait une deuxième fois les buffers de `stdio` hérités du père.
 
@@ -204,7 +204,7 @@ attendre les N fils
 
 - [ ] Tester `ls | wc -l`, puis `cat fichier | grep a | sort | uniq -c`.
 - [ ] Piège classique : si un bout d'écriture reste ouvert quelque part, la commande suivante attend indéfiniment la fin de l'entrée. Si le shell se bloque, c'est presque toujours un `close` oublié.
-- [ ] Vérifier qu'aucun descripteur ne fuit : `ls -l /proc/self/fd` lancé depuis tinysh doit afficher seulement 0, 1, 2 (et celui de `ls`).
+- [ ] Vérifier qu'aucun descripteur ne fuit : `ls -l /proc/self/fd` lancé depuis minishell doit afficher seulement 0, 1, 2 (et celui de `ls`).
 
 ### Étape 7 - Les signaux (semaine 2)
 
@@ -218,14 +218,14 @@ Objectif : Ctrl+C arrête le programme en cours (par exemple `sleep 10`) mais pa
 ### Étape 8 - Tests automatiques (semaine 3)
 
 - [ ] `tests/cas/` : un fichier texte par cas, contenant des commandes.
-- [ ] `tests/run.sh` : pour chaque cas, exécuter `./tinysh < cas` et `bash < cas`, comparer avec `diff`, afficher OK ou ÉCHEC, renvoyer un code d'erreur si un test échoue.
+- [ ] `tests/run.sh` : pour chaque cas, exécuter `./minishell < cas` et `bash < cas`, comparer avec `diff`, afficher OK ou ÉCHEC, renvoyer un code d'erreur si un test échoue.
 - [ ] Cas minimum : commande simple, commande inconnue, `cd` puis `pwd`, chaque redirection, pipe de 2 puis de 4 commandes, ligne vide, espaces multiples, `exit 3`.
 - [ ] `make valgrind` sur plusieurs cas : 0 fuite, 0 erreur.
 - [ ] GitHub Actions : un workflow qui lance `make`, `make test` et valgrind à chaque push (reprendre celui de Huffman ou Randtext).
 
 ### Étape 9 - Finition (semaine 3)
 
-- [ ] README : ce que fait tinysh, compilation, exemples, ce qui est géré et ce qui ne l'est pas, architecture en quelques lignes.
+- [ ] README : ce que fait minishell, compilation, exemples, ce qui est géré et ce qui ne l'est pas, architecture en quelques lignes.
 - [ ] Une courte démo en GIF en haut du README.
 - [ ] Relire le code : noms clairs, fonctions courtes, pas de code mort.
 - [ ] Rendre le dépôt public, l'épingler sur GitHub, l'ajouter au portfolio et à LinkedIn.
@@ -248,4 +248,4 @@ Objectif : Ctrl+C arrête le programme en cours (par exemple `sleep 10`) mais pa
 
 ## Lien avec les autres projets
 
-tinysh sera ensuite une cible du projet **fuzzing-c** : le shell lit son entrée sur `stdin`, ce qui le rend facile à fuzzer. Un code bien testé ici facilitera cette partie.
+minishell sera ensuite une cible du projet **fuzzing-c** : le shell lit son entrée sur `stdin`, ce qui le rend facile à fuzzer. Un code bien testé ici facilitera cette partie.
