@@ -1,0 +1,6 @@
+# Build
+obj/
+minishell
+
+# Valgrind
+vgcore.*
