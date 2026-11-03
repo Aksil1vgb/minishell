@@ -1,6 +1,6 @@
 # --- Variables ---
 CC      = gcc
-CFLAGS  = -std=c2x -Wall -Wextra -Werror -pedantic -g -Iinclude -MMD -MP
+CFLAGS  = -std=c2x -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -g -Iinclude -MMD -MP
 TARGET  = minishell
 SRCDIR  = src
 OBJDIR  = obj
