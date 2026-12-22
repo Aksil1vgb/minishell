@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "tokenizer.h"
 
 static void afficher_invite(void)
 {
@@ -17,8 +18,12 @@ int main(void)
     while (getline(&line, &size, stdin) != -1)
     {
         line[strcspn(line, "\n")] = '\0';
-        if (line[0] != '\0')
-            printf("%s\n", line);
+        t_token *tokens = tokenizer(line);
+        for (t_token *p = tokens; p != nullptr; p = p->next)
+        {
+            printf("[%s]\n", p->texte);
+        }
+        rfree(tokens);
         afficher_invite();
     }
 
