@@ -21,7 +21,14 @@ int main(void)
         t_token *tokens = tokenizer(line);
         for (t_token *p = tokens; p != nullptr; p = p->next)
         {
-            printf("[%s]\n", p->texte);
+            if (p->type == TOK_MOT)
+            {
+                printf("[%s]\n", p->texte);
+            }
+            else
+            {
+                printf("[OP %d]\n", p->type);
+            }
         }
         rfree(tokens);
         afficher_invite();
